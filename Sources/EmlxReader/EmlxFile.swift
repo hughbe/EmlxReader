@@ -129,7 +129,7 @@ public struct EmlxFile: Sendable {
 
     // MARK: - Attachments of a .partial.emlx file
 
-    /// The message with each part that has an `X-Apple-Content-Length` field and an empty body given its file from the
+    /// The message with each part that has an `X-Apple-Content-Length` field and an empty or blank body given its file from the
     /// attachments directory, encoded with the part's Content-Transfer-Encoding, and the numbers of the parts whose file
     /// wasn't found.
     static func putBackAttachments(_ message: Data, from directory: URL?) -> (Data, [String]) {
@@ -145,7 +145,8 @@ public struct EmlxFile: Sendable {
                 for (index, part) in entity.parts.enumerated() {
                     collect(part, number: number.isEmpty ? "\(index + 1)" : "\(number).\(index + 1)")
                 }
-            } else if entity.header("X-Apple-Content-Length") != nil {
+            } else if entity.header("X-Apple-Content-Length") != nil, entity.body.allSatisfy({ $0 == 0x20 || $0 == 0x09 || $0 == 0x0D || $0 == 0x0A }) {
+                // A part whose body is there, such as one that was put back before, is left as it is.
                 // A message that isn't multipart has one part, numbered 1.
                 stripped.append((entity, number.isEmpty ? "1" : number))
             }

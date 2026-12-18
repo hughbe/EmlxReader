@@ -84,6 +84,10 @@ final class EmlxReaderTests: XCTestCase {
 
         let file = try EmlxFile(contentsOf: url)
         XCTAssertEqual(file.missingAttachments, [])
+        // Read again with the attachments in it, the message has nothing missing and stays the same.
+        let again = try EmlxFile(data: Data("\(file.message.count)\n".utf8) + file.message + file.propertyList)
+        XCTAssertEqual(again.missingAttachments, [])
+        XCTAssertEqual(again.message, file.message)
         let entity = MimeEntity(data: file.message)
         XCTAssertEqual(entity.attachments.map(\.filename), ["report.pdf", "notes.txt"])
         XCTAssertEqual(entity.attachments[0].decodedBody, Self.report)
